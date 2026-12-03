@@ -12,3 +12,4 @@
 陳品安|pinanchen20|代表
 葉秝蓁|lizhenye109|組員
 周永晴|qing541|組員
+吳胤喆|wyz-ux|組員
