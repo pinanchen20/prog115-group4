@@ -6,11 +6,18 @@
 規則：每抓到一次 AI 的錯，就在最下面加一行 assert，並寫進 AI錯誤紀錄.md。
 不要只在提示詞加一句「下次不要…」——AI 換一次對話可能又忘了，assert 每次執行都在。
 """
+from pathlib import Path
 import pandas as pd
 
 from 處理函式 import COL, tir
 
-d = pd.read_csv("data/cgm_one_patient.csv")
+# 先找 data/ 底下，找不到就退一步找同層（相容不同目錄結構）
+
+csv_path = Path("data/cgm_one_patient.csv")
+if not csv_path.exists():
+    csv_path = Path("cgm_one_patient.csv")
+
+d = pd.read_csv(csv_path)
 g = d[COL]
 
 # ── 範例檢查（老師給的；題目或資料不同就改成你們的）
