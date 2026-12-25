@@ -10,7 +10,7 @@ from pathlib import Path
 import pandas as pd
 
 from 處理函式 import COL, tir
-
+from glucose_analysis import hourly_summary, find_extremes
 # 先找 data/ 底下，找不到就退一步找同層（相容不同目錄結構）
 
 csv_path = Path("data/cgm_one_patient.csv")
@@ -33,5 +33,6 @@ assert tir(d.head(0)) is None, "空資料應回傳 None（H3 空組）"
 
 # ── 本組的檢查：每抓到一次 AI 的錯，就在這裡加一行（並寫進 AI錯誤紀錄.md 第幾行）
 # 例：assert tir(d, 70, 140) < tir(d), "規格改成 70–140，TIR 應該變小"
-
+extremes = find_extremes(hourly_summary(d).round(2))
+assert extremes["min_glucose"] == 153.98, f"最低平均應為 153.98，實際是 {extremes['min_glucose']}"
 print("全部檢查通過")
