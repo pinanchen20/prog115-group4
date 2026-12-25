@@ -35,4 +35,28 @@ assert tir(d.head(0)) is None, "空資料應回傳 None（H3 空組）"
 # 例：assert tir(d, 70, 140) < tir(d), "規格改成 70–140，TIR 應該變小"
 extremes = find_extremes(hourly_summary(d).round(2))
 assert extremes["min_glucose"] == 153.98, f"最低平均應為 153.98，實際是 {extremes['min_glucose']}"
+# 排除筆數：時間或血糖為空的列數應為 0（AI錯誤紀錄 第 3 列）
+assert d[["時間", "血糖"]].isna().any(axis=1).sum() == 0, "原始資料不應有空的時間或血糖"
+
+# T2 缺值測試：NaN 不計入平均，也不計入 n
+f2 = pd.DataFrame({"時間": ["2025-01-01 08:00", "2025-01-01 08:15", "2025-01-01 08:30",
+                           "2025-01-01 14:00", "2025-01-01 14:15"],
+                   "血糖": [100, float("nan"), 200, 120, float("nan")]})
+s2 = hourly_summary(f2)
+assert s2.loc[8, "mean_glucose"] == 150 and s2.loc[8, "n"] == 2, "T2 缺值：8 時應為 150、n=2"
+assert s2["n"].sum() == 3, "T2 缺值：有效筆數應為 3"
+
+# T3 時間分組邊界測試：08:59 屬 8 時、09:00 屬 9 時
+f3 = pd.DataFrame({"時間": ["2025-01-01 08:00", "2025-01-01 08:59",
+                           "2025-01-01 09:00", "2025-01-01 09:59"],
+                   "血糖": [100, 200, 180, 220]})
+s3 = hourly_summary(f3)
+assert s3.loc[8, "mean_glucose"] == 150 and s3.loc[8, "n"] == 2, "T3 邊界：08:59 應屬 8 時"
+assert s3.loc[9, "mean_glucose"] == 200 and s3.loc[9, "n"] == 2, "T3 邊界：09:00 應屬 9 時"
+
+# T4 空組測試：只有 8 時有資料，其餘 23 個時段 n=0
+f4 = pd.DataFrame({"時間": ["2025-01-01 08:00", "2025-01-01 08:30"], "血糖": [100, 200]})
+s4 = hourly_summary(f4)
+assert len(s4) == 24 and (s4["n"] == 0).sum() == 23, "T4 空組：應有 24 列、23 列 n=0"
+assert find_extremes(s4)["max_hours"] == [8], "T4 空組：最高時段應為 8 時"
 print("全部檢查通過")
