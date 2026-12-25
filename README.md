@@ -66,8 +66,5 @@
 %cd prog115-group4-main
 !ls
 !python 檢查.py
-%cd prog115-group4-main
-!ls
-!python 檢查.py
 !ls
 !python 檢查.py
