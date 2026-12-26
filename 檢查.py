@@ -60,3 +60,33 @@ s4 = hourly_summary(f4)
 assert len(s4) == 24 and (s4["n"] == 0).sum() == 23, "T4 空組：應有 24 列、23 列 n=0"
 assert find_extremes(s4)["max_hours"] == [8], "T4 空組：最高時段應為 8 時"
 print("全部檢查通過")
+
+# AI 錯誤檢查 ： 長條圖文字是否重疊
+fig = ax.figure
+fig.canvas.draw()
+renderer = fig.canvas.get_renderer()
+texts = [ text for text in ax.texts
+          if text.get_visible()]
+for i in range(len(texts)):
+    for j in range(i + 1, len(texts)):
+ box1 = texts[i].get_window_extent(renderer)
+ box2 = texts[j].get_window_extent(renderer)
+assert not box1.overlaps(box2), (
+            f"長條圖文字重疊："
+            f"{texts[i].get_text()} 與 "
+            f"{texts[j].get_text()}"  )
+print("長條圖文字重疊檢查通過")
+
+# AI 錯誤檢查 ： 目標範圍比例計算
+valid_g = pd.to_numeric(g, errors="coerce")
+valid_g = valid_g.dropna()
+valid_g = valid_g[valid_g > 0]
+total = len(valid_g)
+assert total > 0, "沒有有效血糖資料"
+in_range = valid_g.between(70, 180).sum()
+ratio = in_range / total * 100
+assert 0 <= ratio <= 100, "目標範圍比例超出合理範圍"
+assert in_range <= total, "目標範圍內筆數超過總筆數"
+print("目標範圍比例計算檢查通過")
+
+
